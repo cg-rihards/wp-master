@@ -34,6 +34,12 @@ function buildWebhookPayload(webhook: WebhookTarget, cptEntry: CptEntry | null, 
         post_id: cptEntry?.wpPostId ?? 0,
         post_type: cptEntry?.postType ?? 'wpam_event',
         post_title: cptEntry?.postTitle ?? 'Manual Test',
+        post: {
+          id: cptEntry?.wpPostId ?? 0,
+          type: cptEntry?.postType ?? 'wpam_event',
+          title: cptEntry?.postTitle ?? 'Manual Test',
+          status: cptEntry?.postStatus ?? 'publish',
+        },
       });
       return JSON.parse(rendered);
     } catch {

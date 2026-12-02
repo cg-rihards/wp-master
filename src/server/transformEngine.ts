@@ -68,19 +68,55 @@ export function interpolateTemplate(
   extraContext: Record<string, unknown> = {}
 ): string {
   const now = new Date();
+  const siteUrl = process.env.APP_URL || 'https://wordpress.local';
   const builtins: Record<string, string> = {
     timestamp: String(Math.floor(now.getTime() / 1000)),
     date: now.toISOString().slice(0, 10),
     datetime: now.toISOString(),
     request_id: crypto.randomUUID(),
+    site_url: siteUrl,
+    home_url: siteUrl,
+    site_name: 'WP REST API Manager',
+    admin_email: 'admin@wordpress.local',
+    user_id: '1',
+    user_email: 'admin@wordpress.local',
   };
 
-  return template.replace(/\{\{([^}]+)\}\}/g, (_match, rawKey: string) => {
-    const key = rawKey.trim();
-    if (key in builtins) return builtins[key];
-    if (key in extraContext) return String(extraContext[key] ?? '');
-    const resolved = extractJsonPath(payload, key);
+  return template.replace(/\{\{([^}]+)\}\}/g, (_match, rawExpr: string) => {
+    const [rawKey, rawModifier] = rawExpr.split('|').map((s) => s.trim());
+    const key = rawKey;
+    let resolved: unknown;
+
+    if (key in builtins) {
+      resolved = builtins[key];
+    } else if (key.startsWith('context.') && key.slice(8) in extraContext) {
+      resolved = extraContext[key.slice(8)];
+    } else if (key in extraContext) {
+      resolved = extraContext[key];
+    } else {
+      const fromContext = extractJsonPath(extraContext, key);
+      resolved = fromContext !== undefined ? fromContext : extractJsonPath(payload, key);
+    }
+
     if (resolved === undefined || resolved === null) return '';
+
+    if (rawModifier) {
+      const modMap: Record<string, FieldTransformFn> = {
+        upper: 'uppercase',
+        uppercase: 'uppercase',
+        lower: 'lowercase',
+        lowercase: 'lowercase',
+        number: 'number',
+        bool: 'boolean',
+        boolean: 'boolean',
+        iso_date: 'iso_date',
+        json: 'json_stringify',
+      };
+      if (modMap[rawModifier]) {
+        resolved = applyFieldTransform(resolved, modMap[rawModifier]);
+      }
+    }
+
     return typeof resolved === 'object' ? JSON.stringify(resolved) : String(resolved);
   });
 }
@@ -345,7 +381,12 @@ export function executeTransformRule(
         : presetResult.title;
     } else if (rule.mode === 'visual') {
       if (rule.templateJson?.trim()) {
-        const renderedTemplate = interpolateTemplate(rule.templateJson, rawPayload);
+        const renderedTemplate = interpolateTemplate(rule.templateJson, rawPayload, {
+          post: {
+            type: rule.targetCptSlug || 'wpam_record',
+            status: rule.defaultPostStatus || 'publish',
+          },
+        });
         const parsed = JSON.parse(renderedTemplate);
         if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
           transformedPayload = parsed as Record<string, unknown>;
@@ -354,11 +395,22 @@ export function executeTransformRule(
 
       for (const mapping of rule.fieldMappings) {
         if (!mapping.targetField.trim()) continue;
-        const extracted = extractJsonPath(rawPayload, mapping.sourcePath);
+        const srcExpr = mapping.sourcePath.trim();
+        let extracted: unknown;
+        if (srcExpr.includes('{{')) {
+          extracted = interpolateTemplate(srcExpr, rawPayload, transformedPayload);
+        } else {
+          extracted = extractJsonPath(rawPayload, srcExpr);
+        }
+
+        const fallback = mapping.defaultValue.includes('{{')
+          ? interpolateTemplate(mapping.defaultValue, rawPayload, transformedPayload)
+          : mapping.defaultValue;
+
         const candidate =
           extracted !== undefined && extracted !== null && extracted !== ''
             ? extracted
-            : mapping.defaultValue;
+            : fallback;
         const finalVal = applyFieldTransform(candidate, mapping.transformFn);
         setNestedKey(transformedPayload, mapping.targetField.trim(), finalVal);
         if (
@@ -371,7 +423,10 @@ export function executeTransformRule(
       }
 
       postTitle = rule.titleTemplate?.trim()
-        ? interpolateTemplate(rule.titleTemplate, rawPayload, transformedPayload)
+        ? interpolateTemplate(rule.titleTemplate, rawPayload, {
+            ...transformedPayload,
+            post: { type: rule.targetCptSlug || 'wpam_record' },
+          })
         : `Mapped ${rule.targetCptSlug} (${new Date().toISOString().slice(0, 16)})`;
     } else if (rule.mode === 'script') {
       const clonedInput = JSON.parse(JSON.stringify(rawPayload ?? {}));
@@ -379,6 +434,7 @@ export function executeTransformRule(
         input: clonedInput,
         helpers: {
           getPath: (path: string) => extractJsonPath(clonedInput, path),
+          mergeTags: (tpl: string) => interpolateTemplate(tpl, clonedInput),
           nowIso: () => new Date().toISOString(),
         },
         result: null as unknown,

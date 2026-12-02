@@ -1,6 +1,7 @@
 import { Send, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { CptEntry, WebhookTarget } from '../shared/types.ts';
+import { JsonCodeView } from './JsonHighlighter.tsx';
 
 interface CptStoreViewProps {
   cptEntries: CptEntry[];
@@ -202,17 +203,21 @@ export function CptStoreView({
                 </div>
 
                 <div>
-                  <p className="font-semibold text-[#1D2327] mb-1">WordPress Post Meta</p>
-                  <pre className="p-2.5 bg-[#F6F7F7] border border-[#DCDCDE] font-mono overflow-x-auto">
-                    {JSON.stringify(selected.metaFields, null, 2)}
-                  </pre>
+                  <p className="font-semibold text-[#1D2327] mb-1">Clean Transformed JSON</p>
+                  <JsonCodeView
+                    value={selected.transformedPayload}
+                    theme="dark"
+                    maxHeightClass="max-h-64"
+                  />
                 </div>
 
                 <div>
-                  <p className="font-semibold text-[#1D2327] mb-1">Clean Transformed JSON</p>
-                  <pre className="p-2.5 bg-[#F6F7F7] border border-[#DCDCDE] font-mono overflow-x-auto max-h-64">
-                    {JSON.stringify(selected.transformedPayload, null, 2)}
-                  </pre>
+                  <p className="font-semibold text-[#1D2327] mb-1">WordPress Post Meta</p>
+                  <JsonCodeView
+                    value={selected.metaFields}
+                    theme="light"
+                    maxHeightClass="max-h-48"
+                  />
                 </div>
               </div>
             </>

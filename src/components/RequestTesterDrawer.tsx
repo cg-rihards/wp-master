@@ -1,6 +1,7 @@
 import { KeyRound, Play, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { EndpointConfig, HttpMethod, PresetKey } from '../shared/types.ts';
+import { JsonCodeEditor, JsonCodeView } from './JsonHighlighter.tsx';
 
 interface RequestTesterDrawerProps {
   open: boolean;
@@ -210,24 +211,22 @@ export function RequestTesterDrawer({
             <label className="block font-semibold text-[#1D2327] mb-1">
               Additional Request Headers (JSON)
             </label>
-            <textarea
-              rows={2}
+            <JsonCodeEditor
               value={extraHeadersText}
-              onChange={(e) => setExtraHeadersText(e.target.value)}
-              spellCheck={false}
-              className="w-full p-2 border border-[#8C8F94] font-mono"
+              onChange={setExtraHeadersText}
+              rows={4}
+              theme="light"
             />
           </div>
 
           {method !== 'GET' && (
             <div>
               <label className="block font-semibold text-[#1D2327] mb-1">JSON Request Body</label>
-              <textarea
-                rows={10}
+              <JsonCodeEditor
                 value={bodyText}
-                onChange={(e) => setBodyText(e.target.value)}
-                spellCheck={false}
-                className="w-full p-3 border border-[#8C8F94] font-mono bg-[#F6F7F7]"
+                onChange={setBodyText}
+                rows={10}
+                theme="dark"
               />
             </div>
           )}
@@ -259,9 +258,11 @@ export function RequestTesterDrawer({
                   {responseOutput.latencyMs} ms
                 </span>
               </div>
-              <pre className="p-3 bg-[#1D2327] text-[#F0F0F1] font-mono overflow-x-auto max-h-60">
-                {JSON.stringify(responseOutput.body, null, 2)}
-              </pre>
+              <JsonCodeView
+                value={responseOutput.body}
+                theme="dark"
+                maxHeightClass="max-h-60"
+              />
             </div>
           )}
         </form>

@@ -1,6 +1,7 @@
 import { Eye, Play, Wand2, X } from 'lucide-react';
 import { useState } from 'react';
 import type { IngestedRequest, TransformRule } from '../shared/types.ts';
+import { JsonCodeView } from './JsonHighlighter.tsx';
 
 interface RequestsViewProps {
   requests: IngestedRequest[];
@@ -199,16 +200,12 @@ export function RequestsView({
 
               <div>
                 <p className="font-semibold text-[#1D2327] mb-1">Headers</p>
-                <pre className="p-3 bg-[#F6F7F7] border border-[#DCDCDE] font-mono overflow-x-auto">
-                  {JSON.stringify(selected.headers, null, 2)}
-                </pre>
+                <JsonCodeView value={selected.headers} theme="light" maxHeightClass="max-h-44" />
               </div>
 
               <div>
                 <p className="font-semibold text-[#1D2327] mb-1">Raw Request Body</p>
-                <pre className="p-3 bg-[#F6F7F7] border border-[#DCDCDE] font-mono overflow-x-auto max-h-64">
-                  {JSON.stringify(selected.rawBody, null, 2)}
-                </pre>
+                <JsonCodeView value={selected.rawBody} theme="dark" maxHeightClass="max-h-64" />
               </div>
 
               <div className="pt-3 border-t border-[#DCDCDE] flex flex-col sm:flex-row sm:items-center justify-between gap-3">

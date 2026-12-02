@@ -2,6 +2,7 @@ import { Check, Copy, Download, FileCode2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { adminApi } from '../client/api.ts';
 import type { PluginFileSpec } from '../shared/types.ts';
+import { JsonCodeView } from './JsonHighlighter.tsx';
 
 export function PluginExporterView() {
   const [files, setFiles] = useState<PluginFileSpec[]>([]);
@@ -105,9 +106,18 @@ export function PluginExporterView() {
                     {copied ? 'Copied' : 'Copy'}
                   </button>
                 </div>
-                <pre className="p-4 text-xs font-mono bg-[#1D2327] text-[#F0F0F1] overflow-auto max-h-[580px] leading-relaxed">
-                  {activeFile.content}
-                </pre>
+                {activeFile.path.endsWith('.json') ? (
+                  <JsonCodeView
+                    value={activeFile.content}
+                    theme="dark"
+                    maxHeightClass="max-h-[580px]"
+                    showCopy={false}
+                  />
+                ) : (
+                  <pre className="p-4 text-xs font-mono bg-[#1D2327] text-[#F0F0F1] overflow-auto max-h-[580px] leading-relaxed">
+                    {activeFile.content}
+                  </pre>
+                )}
               </>
             )}
           </div>

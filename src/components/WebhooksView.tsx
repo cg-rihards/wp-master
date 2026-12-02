@@ -1,6 +1,7 @@
 import { Plus, RefreshCw, Send, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import type { WebhookDelivery, WebhookTarget } from '../shared/types.ts';
+import { JsonCodeEditor, JsonCodeView } from './JsonHighlighter.tsx';
 
 interface WebhooksViewProps {
   webhooks: WebhookTarget[];
@@ -290,14 +291,16 @@ export function WebhooksView({
               </div>
               <div>
                 <label className="block font-semibold text-[#1D2327] mb-1">
-                  Custom JSON Payload Template (optional, defaults to full CPT entry)
+                  Custom JSON Payload Template (optional, supports context merge tags like{' '}
+                  <code className="font-mono">{'{{post.title}}'}</code>)
                 </label>
-                <textarea
-                  rows={4}
+                <JsonCodeEditor
                   value={payloadTemplate}
-                  onChange={(e) => setPayloadTemplate(e.target.value)}
-                  placeholder='{"event":"cpt_dispatched","title":"{{post_title}}","data":{{data}}}'
-                  className="w-full p-2.5 border border-[#8C8F94] font-mono"
+                  onChange={setPayloadTemplate}
+                  rows={6}
+                  theme="dark"
+                  allowMergeTags
+                  placeholder='{\n  "event": "cpt_dispatched",\n  "title": "{{post.title}}",\n  "site": "{{site_url}}",\n  "data": {{data}}\n}'
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2 border-t border-[#DCDCDE]">
@@ -341,24 +344,30 @@ export function WebhooksView({
               )}
               <div>
                 <p className="font-semibold mb-1">Request Headers</p>
-                <pre className="p-2.5 bg-[#F6F7F7] border border-[#DCDCDE] font-mono overflow-x-auto">
-                  {JSON.stringify(inspectedDelivery.requestHeaders, null, 2)}
-                </pre>
+                <JsonCodeView
+                  value={inspectedDelivery.requestHeaders}
+                  theme="light"
+                  maxHeightClass="max-h-40"
+                />
               </div>
               <div>
                 <p className="font-semibold mb-1">Dispatched Payload</p>
-                <pre className="p-2.5 bg-[#F6F7F7] border border-[#DCDCDE] font-mono overflow-x-auto">
-                  {JSON.stringify(inspectedDelivery.requestPayload, null, 2)}
-                </pre>
+                <JsonCodeView
+                  value={inspectedDelivery.requestPayload}
+                  theme="dark"
+                  maxHeightClass="max-h-60"
+                />
               </div>
               {inspectedDelivery.responseBody && (
                 <div>
                   <p className="font-semibold mb-1">
                     Response Body (HTTP {inspectedDelivery.responseCode})
                   </p>
-                  <pre className="p-2.5 bg-[#F6F7F7] border border-[#DCDCDE] font-mono overflow-x-auto">
-                    {inspectedDelivery.responseBody}
-                  </pre>
+                  <JsonCodeView
+                    value={inspectedDelivery.responseBody}
+                    theme="light"
+                    maxHeightClass="max-h-40"
+                  />
                 </div>
               )}
             </div>
