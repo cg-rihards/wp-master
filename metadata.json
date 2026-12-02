@@ -1,0 +1,8 @@
+{
+  "name": "WP REST API Manager",
+  "description": "WordPress REST API endpoint manager, HTTP request ingestion store, 3-mode payload transformation engine, CPT output store, outbound webhook dispatcher with retries, and PSR-4 PHP plugin builder.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

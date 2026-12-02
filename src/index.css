@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Public Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  --wp-canvas: #F0F0F1;
+  --wp-surface: #FFFFFF;
+  --wp-border: #C3C4C7;
+  --wp-border-subtle: #DCDCDE;
+  --wp-sidebar: #1D2327;
+  --wp-sidebar-hover: #2C3338;
+  --wp-blue: #2271B1;
+  --wp-blue-hover: #135E96;
+  --wp-text: #1D2327;
+  --wp-text-muted: #50575E;
+  --wp-green: #00A32A;
+  --wp-amber: #996800;
+  --wp-red: #D63638;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--wp-canvas);
+  color: var(--wp-text);
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+}
+
+code, pre, .font-mono {
+  font-family: var(--font-mono);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

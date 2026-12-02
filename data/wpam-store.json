@@ -1,0 +1,583 @@
+{
+  "nextWpPostId": 104,
+  "endpoints": [
+    {
+      "id": "ep_stripe_ingest",
+      "name": "Stripe Payment Ingest",
+      "namespace": "wpam/v1",
+      "route": "/ingest/stripe",
+      "methods": [
+        "POST"
+      ],
+      "authType": "bearer_token",
+      "authSchema": [
+        {
+          "name": "id",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Stripe event ID"
+        },
+        {
+          "name": "type",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Event type"
+        },
+        {
+          "name": "data",
+          "location": "body",
+          "type": "object",
+          "required": true,
+          "description": "Event payload object"
+        }
+      ],
+      "corsPolicy": {
+        "enabled": true,
+        "allowedOrigins": [
+          "https://dashboard.stripe.com",
+          "https://app.claritygrowth.co.uk"
+        ],
+        "allowedMethods": [
+          "POST"
+        ],
+        "allowedHeaders": [
+          "Authorization",
+          "Content-Type",
+          "X-WPAM-Signature"
+        ],
+        "allowCredentials": false,
+        "maxAgeSeconds": 3600
+      },
+      "rateLimitPerMin": 120,
+      "cacheEnabled": false,
+      "cacheTtlSeconds": 0,
+      "transformId": "tr_stripe_order",
+      "targetCpt": "wpam_order",
+      "autoDispatchWebhookIds": [
+        "wh_accounting_sync"
+      ],
+      "status": "active",
+      "hitCount": 2,
+      "createdAt": "2026-11-29T12:58:41.501Z",
+      "updatedAt": "2026-12-02T08:58:41.501Z"
+    },
+    {
+      "id": "ep_lead_capture",
+      "name": "CRM Lead Capture",
+      "namespace": "wpam/v1",
+      "route": "/leads/capture",
+      "methods": [
+        "POST",
+        "PUT"
+      ],
+      "authType": "bearer_token",
+      "authSchema": [
+        {
+          "name": "email",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Lead email address"
+        },
+        {
+          "name": "fullName",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Contact full name"
+        },
+        {
+          "name": "company",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Company name"
+        }
+      ],
+      "corsPolicy": {
+        "enabled": true,
+        "allowedOrigins": [
+          "https://forms.claritygrowth.co.uk"
+        ],
+        "allowedMethods": [
+          "POST",
+          "PUT"
+        ],
+        "allowedHeaders": [
+          "Authorization",
+          "Content-Type"
+        ],
+        "allowCredentials": false,
+        "maxAgeSeconds": 1800
+      },
+      "rateLimitPerMin": 60,
+      "cacheEnabled": false,
+      "cacheTtlSeconds": 0,
+      "transformId": "tr_crm_lead",
+      "targetCpt": "wpam_lead",
+      "autoDispatchWebhookIds": [
+        "wh_slack_ops"
+      ],
+      "status": "active",
+      "hitCount": 1,
+      "createdAt": "2026-11-30T12:58:41.501Z",
+      "updatedAt": "2026-12-02T10:58:41.501Z"
+    },
+    {
+      "id": "ep_github_sync",
+      "name": "GitHub Release Sync",
+      "namespace": "wpam/v1",
+      "route": "/webhooks/github",
+      "methods": [
+        "POST"
+      ],
+      "authType": "none",
+      "authSchema": [
+        {
+          "name": "repository",
+          "location": "body",
+          "type": "object",
+          "required": true,
+          "description": "Repository metadata"
+        },
+        {
+          "name": "release",
+          "location": "body",
+          "type": "object",
+          "required": true,
+          "description": "Release payload"
+        }
+      ],
+      "corsPolicy": {
+        "enabled": true,
+        "allowedOrigins": [
+          "https://github.com"
+        ],
+        "allowedMethods": [
+          "POST"
+        ],
+        "allowedHeaders": [
+          "Content-Type",
+          "X-GitHub-Event"
+        ],
+        "allowCredentials": false,
+        "maxAgeSeconds": 3600
+      },
+      "rateLimitPerMin": 30,
+      "cacheEnabled": true,
+      "cacheTtlSeconds": 300,
+      "transformId": "tr_github_release",
+      "targetCpt": "wpam_event",
+      "autoDispatchWebhookIds": [],
+      "status": "active",
+      "hitCount": 1,
+      "createdAt": "2026-12-01T12:58:41.501Z",
+      "updatedAt": "2026-12-02T11:58:41.501Z"
+    }
+  ],
+  "tokens": [
+    {
+      "id": "tok_crm_production",
+      "label": "Production CRM Ingestion",
+      "tokenPrefix": "wpam_live_9kP4mR",
+      "tokenHash": "c1e6e723c3d583b7564ff72a62780e0eae9a1098886a9880ed6f2988828b189c",
+      "scopes": [
+        "ingest",
+        "read_cpt",
+        "dispatch"
+      ],
+      "allowedEndpointIds": [
+        "ep_stripe_ingest",
+        "ep_lead_capture"
+      ],
+      "expiresAt": "2027-03-02T12:58:41.501Z",
+      "lastUsedAt": "2026-12-02T12:28:41.501Z",
+      "revoked": false,
+      "createdAt": "2026-11-27T12:58:41.501Z"
+    }
+  ],
+  "transforms": [
+    {
+      "id": "tr_stripe_order",
+      "name": "Stripe Event -> WPAM Order CPT",
+      "description": "Normalizes Stripe payment_intent payloads into clean wpam_order CPT JSON.",
+      "mode": "preset",
+      "presetKey": "stripe_payment",
+      "fieldMappings": [],
+      "templateJson": "",
+      "scriptCode": "",
+      "titleTemplate": "",
+      "targetCptSlug": "wpam_order",
+      "defaultPostStatus": "publish",
+      "createdAt": "2026-11-29T12:58:41.501Z",
+      "updatedAt": "2026-12-02T08:58:41.501Z"
+    },
+    {
+      "id": "tr_crm_lead",
+      "name": "CRM Lead Visual Mapper",
+      "description": "Maps inbound form fields with case normalization and source tagging into wpam_lead.",
+      "mode": "visual",
+      "presetKey": "hubspot_contact",
+      "fieldMappings": [
+        {
+          "id": "map_1",
+          "sourcePath": "$.email",
+          "targetField": "contact.email",
+          "transformFn": "lowercase",
+          "defaultValue": ""
+        },
+        {
+          "id": "map_2",
+          "sourcePath": "$.fullName",
+          "targetField": "contact.name",
+          "transformFn": "none",
+          "defaultValue": "Unnamed Lead"
+        },
+        {
+          "id": "map_3",
+          "sourcePath": "$.company",
+          "targetField": "contact.company",
+          "transformFn": "none",
+          "defaultValue": "Independent"
+        },
+        {
+          "id": "map_4",
+          "sourcePath": "$.score",
+          "targetField": "qualification.score",
+          "transformFn": "number",
+          "defaultValue": "50"
+        }
+      ],
+      "templateJson": "{\n  \"pipeline\": \"inbound_rest\",\n  \"ingestedAt\": \"{{datetime}}\"\n}",
+      "scriptCode": "",
+      "titleTemplate": "Lead: {{fullName}} ({{company}})",
+      "targetCptSlug": "wpam_lead",
+      "defaultPostStatus": "publish",
+      "createdAt": "2026-11-30T12:58:41.501Z",
+      "updatedAt": "2026-12-02T10:58:41.501Z"
+    },
+    {
+      "id": "tr_github_release",
+      "name": "GitHub Release JS Transformer",
+      "description": "Custom JS transform script extracting tag, author, and changelog summary into wpam_event.",
+      "mode": "script",
+      "presetKey": "github_release",
+      "fieldMappings": [],
+      "templateJson": "",
+      "scriptCode": "const repo = payload.repository?.full_name || 'unknown/repo';\nconst rel = payload.release || {};\nreturn {\n  postTitle: `Release ${repo} ${rel.tag_name || 'v0.0.0'}`,\n  meta: {\n    wpam_repo: repo,\n    wpam_tag: rel.tag_name || 'v0.0.0',\n    wpam_prerelease: Boolean(rel.prerelease)\n  },\n  data: {\n    source: 'github',\n    repository: repo,\n    tag: rel.tag_name || 'v0.0.0',\n    author: rel.author?.login || 'automation',\n    publishedAt: rel.published_at || helpers.nowIso(),\n    url: rel.html_url || ''\n  }\n};",
+      "titleTemplate": "",
+      "targetCptSlug": "wpam_event",
+      "defaultPostStatus": "publish",
+      "createdAt": "2026-12-01T12:58:41.501Z",
+      "updatedAt": "2026-12-02T11:58:41.501Z"
+    }
+  ],
+  "requests": [
+    {
+      "id": "req_seed_1",
+      "endpointId": "ep_stripe_ingest",
+      "endpointName": "Stripe Payment Ingest",
+      "method": "POST",
+      "path": "/wp-json/wpam/v1/ingest/stripe",
+      "headers": {
+        "content-type": "application/json",
+        "user-agent": "Stripe/1.0 (+https://stripe.com/docs/webhooks)"
+      },
+      "query": {},
+      "rawBody": {
+        "id": "evt_3Q9xK2LkdIwHu7ix",
+        "type": "payment_intent.succeeded",
+        "data": {
+          "object": {
+            "id": "pi_3Q9xK2LkdIwHu7ix",
+            "amount": 14900,
+            "currency": "usd",
+            "status": "succeeded",
+            "receipt_email": "billing@acme-studio.io"
+          }
+        }
+      },
+      "ipAddress": "54.187.205.235",
+      "authStatus": "authenticated",
+      "statusCode": 201,
+      "latencyMs": 18,
+      "transformStatus": "transformed",
+      "cptRecordId": "cpt_101",
+      "errorMessage": null,
+      "createdAt": "2026-12-02T10:58:41.501Z"
+    },
+    {
+      "id": "req_seed_2",
+      "endpointId": "ep_lead_capture",
+      "endpointName": "CRM Lead Capture",
+      "method": "POST",
+      "path": "/wp-json/wpam/v1/leads/capture",
+      "headers": {
+        "content-type": "application/json",
+        "origin": "https://forms.claritygrowth.co.uk"
+      },
+      "query": {
+        "source": "pricing_page"
+      },
+      "rawBody": {
+        "email": "Elena.Rostova@HeliosBio.eu",
+        "fullName": "Elena Rostova",
+        "company": "Helios BioLabs",
+        "score": 88
+      },
+      "ipAddress": "185.199.108.153",
+      "authStatus": "authenticated",
+      "statusCode": 201,
+      "latencyMs": 14,
+      "transformStatus": "transformed",
+      "cptRecordId": "cpt_102",
+      "errorMessage": null,
+      "createdAt": "2026-12-02T11:58:41.501Z"
+    },
+    {
+      "id": "req_seed_3",
+      "endpointId": "ep_stripe_ingest",
+      "endpointName": "Stripe Payment Ingest",
+      "method": "POST",
+      "path": "/wp-json/wpam/v1/ingest/stripe",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "query": {},
+      "rawBody": {
+        "test": true
+      },
+      "ipAddress": "198.51.100.44",
+      "authStatus": "unauthorized",
+      "statusCode": 401,
+      "latencyMs": 3,
+      "transformStatus": "skipped",
+      "cptRecordId": null,
+      "errorMessage": "Missing or invalid Bearer access token.",
+      "createdAt": "2026-12-02T12:28:41.501Z"
+    },
+    {
+      "id": "req_seed_4",
+      "endpointId": "ep_github_sync",
+      "endpointName": "GitHub Release Sync",
+      "method": "POST",
+      "path": "/wp-json/wpam/v1/webhooks/github",
+      "headers": {
+        "content-type": "application/json",
+        "x-github-event": "release"
+      },
+      "query": {},
+      "rawBody": {
+        "action": "published",
+        "repository": {
+          "full_name": "clarity-wp/rest-api-manager"
+        },
+        "release": {
+          "tag_name": "v2.4.0",
+          "name": "v2.4.0 — Transform Engine & Retry Queue",
+          "prerelease": false,
+          "published_at": "2026-12-02T11:30:00Z",
+          "html_url": "https://github.com/clarity-wp/rest-api-manager/releases/tag/v2.4.0",
+          "author": {
+            "login": "rihards-dev"
+          }
+        }
+      },
+      "ipAddress": "140.82.115.10",
+      "authStatus": "public",
+      "statusCode": 201,
+      "latencyMs": 11,
+      "transformStatus": "transformed",
+      "cptRecordId": "cpt_103",
+      "errorMessage": null,
+      "createdAt": "2026-12-02T12:43:41.501Z"
+    }
+  ],
+  "cptEntries": [
+    {
+      "id": "cpt_101",
+      "wpPostId": 101,
+      "postType": "wpam_order",
+      "postTitle": "Stripe USD 149 — billing@acme-studio.io",
+      "postStatus": "publish",
+      "sourceRequestId": "req_seed_1",
+      "transformId": "tr_stripe_order",
+      "transformedPayload": {
+        "provider": "stripe",
+        "eventType": "payment_intent.succeeded",
+        "transactionId": "pi_3Q9xK2LkdIwHu7ix",
+        "customerEmail": "billing@acme-studio.io",
+        "amount": 149,
+        "currency": "USD",
+        "paymentStatus": "succeeded",
+        "processedAt": "2026-12-02T10:58:41.501Z"
+      },
+      "metaFields": {
+        "wpam_provider": "stripe",
+        "wpam_transaction_id": "pi_3Q9xK2LkdIwHu7ix",
+        "wpam_amount": 149,
+        "wpam_currency": "USD",
+        "wpam_customer_email": "billing@acme-studio.io"
+      },
+      "createdAt": "2026-12-02T10:58:41.501Z",
+      "updatedAt": "2026-12-02T10:58:41.501Z"
+    },
+    {
+      "id": "cpt_102",
+      "wpPostId": 102,
+      "postType": "wpam_lead",
+      "postTitle": "Lead: Elena Rostova (Helios BioLabs)",
+      "postStatus": "publish",
+      "sourceRequestId": "req_seed_2",
+      "transformId": "tr_crm_lead",
+      "transformedPayload": {
+        "pipeline": "inbound_rest",
+        "ingestedAt": "2026-12-02T11:58:41.501Z",
+        "contact": {
+          "email": "elena.rostova@heliosbiolabs.eu",
+          "name": "Elena Rostova",
+          "company": "Helios BioLabs"
+        },
+        "qualification": {
+          "score": 88
+        }
+      },
+      "metaFields": {
+        "wpam_contact_email": "elena.rostova@heliosbiolabs.eu",
+        "wpam_contact_name": "Elena Rostova",
+        "wpam_contact_company": "Helios BioLabs",
+        "wpam_qualification_score": 88
+      },
+      "createdAt": "2026-12-02T11:58:41.501Z",
+      "updatedAt": "2026-12-02T11:58:41.501Z"
+    },
+    {
+      "id": "cpt_103",
+      "wpPostId": 103,
+      "postType": "wpam_event",
+      "postTitle": "Release clarity-wp/rest-api-manager v2.4.0",
+      "postStatus": "publish",
+      "sourceRequestId": "req_seed_4",
+      "transformId": "tr_github_release",
+      "transformedPayload": {
+        "source": "github",
+        "repository": "clarity-wp/rest-api-manager",
+        "tag": "v2.4.0",
+        "author": "rihards-dev",
+        "publishedAt": "2026-12-02T11:30:00Z",
+        "url": "https://github.com/clarity-wp/rest-api-manager/releases/tag/v2.4.0"
+      },
+      "metaFields": {
+        "wpam_repo": "clarity-wp/rest-api-manager",
+        "wpam_tag": "v2.4.0",
+        "wpam_prerelease": false
+      },
+      "createdAt": "2026-12-02T12:43:41.501Z",
+      "updatedAt": "2026-12-02T12:43:41.501Z"
+    }
+  ],
+  "webhooks": [
+    {
+      "id": "wh_accounting_sync",
+      "name": "Accounting Ledger Sink (Sandbox Echo)",
+      "url": "sandbox://echo",
+      "method": "POST",
+      "secret": "whsec_accounting_demo_signing_key",
+      "headers": {
+        "X-Source-System": "WP-REST-API-Manager"
+      },
+      "payloadTemplate": "",
+      "maxRetries": 3,
+      "timeoutMs": 5000,
+      "status": "active",
+      "createdAt": "2026-11-29T12:58:41.501Z"
+    },
+    {
+      "id": "wh_slack_ops",
+      "name": "Ops Alert Webhook (Retry Demo Sink)",
+      "url": "sandbox://echo-fail",
+      "method": "POST",
+      "secret": "whsec_ops_retry_signing_key",
+      "headers": {
+        "X-Channel": "api-ops"
+      },
+      "payloadTemplate": "",
+      "maxRetries": 3,
+      "timeoutMs": 5000,
+      "status": "active",
+      "createdAt": "2026-11-30T12:58:41.501Z"
+    }
+  ],
+  "deliveries": [
+    {
+      "id": "del_seed_1",
+      "webhookId": "wh_accounting_sync",
+      "webhookName": "Accounting Ledger Sink (Sandbox Echo)",
+      "cptEntryId": "cpt_101",
+      "targetUrl": "sandbox://echo",
+      "method": "POST",
+      "requestHeaders": {
+        "Content-Type": "application/json",
+        "X-WPAM-Signature": "sha256=89f0c2e41d73b8a2f7e4d12c09a12b..."
+      },
+      "requestPayload": {
+        "postId": 101,
+        "postType": "wpam_order",
+        "postTitle": "Stripe USD 149 — billing@acme-studio.io",
+        "data": {
+          "transactionId": "pi_3Q9xK2LkdIwHu7ix",
+          "amount": 149,
+          "currency": "USD"
+        }
+      },
+      "status": "delivered",
+      "responseCode": 200,
+      "responseBody": "{\"ok\":true,\"receivedAt\":\"2026-12-02T10:46:00Z\"}",
+      "attemptCount": 1,
+      "maxRetries": 3,
+      "nextRetryAt": null,
+      "latencyMs": 24,
+      "errorMessage": null,
+      "createdAt": "2026-12-02T10:58:46.501Z",
+      "updatedAt": "2026-12-02T10:58:46.501Z"
+    },
+    {
+      "id": "del_seed_2",
+      "webhookId": "wh_slack_ops",
+      "webhookName": "Ops Alert Webhook (Retry Demo Sink)",
+      "cptEntryId": "cpt_102",
+      "targetUrl": "sandbox://echo-fail",
+      "method": "POST",
+      "requestHeaders": {
+        "Content-Type": "application/json"
+      },
+      "requestPayload": {
+        "postId": 102,
+        "postType": "wpam_lead",
+        "postTitle": "Lead: Elena Rostova (Helios BioLabs)"
+      },
+      "status": "failed",
+      "responseCode": 503,
+      "responseBody": "{\"error\":\"Upstream temporary unavailable\"}",
+      "attemptCount": 3,
+      "maxRetries": 3,
+      "nextRetryAt": null,
+      "latencyMs": 41,
+      "errorMessage": "Max retry attempts (3) exhausted after HTTP 503.",
+      "createdAt": "2026-12-02T11:58:51.501Z",
+      "updatedAt": "2026-12-02T12:00:21.501Z"
+    }
+  ],
+  "settings": {
+    "mode": "local_runtime",
+    "remoteSiteUrl": "",
+    "remoteUsername": "",
+    "hasRemoteAppPassword": false,
+    "defaultCorsOrigins": [
+      "https://app.claritygrowth.co.uk"
+    ],
+    "logRetentionDays": 30
+  }
+}
